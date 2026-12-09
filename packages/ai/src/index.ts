@@ -37,6 +37,7 @@ import type {
   LLMRequestInput,
   LoopTools,
   RequestTools,
+  TextInput,
 } from "./text.js"
 import { Text } from "./text.js"
 import { Speech, type SpeechModel, type SpeechRequest, type SpeechRequestInput } from "./speech.js"
@@ -279,15 +280,12 @@ const make = (options: ClientOptions = {}) => {
     },
     request: Text.request,
     generate,
-    /** Run one model call and return the text of its answer. */
-    text: <
-      const Model extends LanguageModel,
-      Tools extends RequestTools = RequestTools,
-      const Choice extends ToolChoice.Input = ToolChoice.Input,
-    >(
-      input: LLMRequestInput<Model, Tools, Choice>,
-      options?: PromiseOptions<CallOptions>,
-    ) => run(Text.text(input, { ...options, http: undefined }), options),
+    /**
+     * Run one model call and return the text of its answer, which may be empty. Any stop but `"stop"` rejects with an
+     * `AIError` whose `partial` holds what arrived.
+     */
+    text: <const Model extends LanguageModel>(input: TextInput<Model>, options?: PromiseOptions<CallOptions>) =>
+      run(Text.text(input, { ...options, http: undefined }), options),
     /** Run one model call that must answer with `schema`, and return the decoded value. */
     object: <
       const Model extends LanguageModel,
