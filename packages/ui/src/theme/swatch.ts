@@ -15,6 +15,7 @@ const MIN_SWATCH_CONTRAST = 3.2
 
 const SIGNATURE_OVERRIDES = new Map<string, Readonly<Record<ResolvedMode, readonly [HexColor, HexColor]>>>([
   ["oc-2", { dark: ["#e4e5e9", "#3b5cf6"], light: ["#034cff", "#171717"] }],
+  ["megahcoder", { dark: ["#EAE1DA", "#FDBA45"], light: ["#EAE1DA", "#FDBA45"] }],
   ["gruvbox", { dark: ["#fabd2f", "#fb4934"], light: ["#b57614", "#9d0006"] }],
   ["monokai", { dark: ["#a6e22e", "#f92672"], light: ["#5e8b00", "#d91c5c"] }],
   ["zenburn", { dark: ["#cc9393", "#7f9f7f"], light: ["#9c4f4f", "#476b47"] }],
@@ -120,8 +121,10 @@ function computeThemeSwatch(theme: DesktopTheme, mode: ResolvedMode): ThemeSwatc
         .map((candidate) => normalizeHex(candidate))
         .find((candidate): candidate is HexColor => candidate !== undefined && candidate !== rawPrimary) ?? rawPrimary)
 
-  const primary = theme.id === "oc-2" ? rawPrimary : ensureSwatchContrast(rawPrimary, stage)
-  const accent = theme.id === "oc-2" ? rawAccent : ensureSwatchContrast(rawAccent, stage)
+  const primary =
+    theme.id === "oc-2" || theme.id === "megahcoder" ? rawPrimary : ensureSwatchContrast(rawPrimary, stage)
+  const accent =
+    theme.id === "oc-2" || theme.id === "megahcoder" ? rawAccent : ensureSwatchContrast(rawAccent, stage)
 
   return { sidebar, stage, surface, primary, accent }
 }
@@ -256,6 +259,10 @@ export const BUNDLED_THEME_SWATCHES = {
   "oc-2": {
     dark: { sidebar: "#161616", stage: "#242424", surface: "#2e2e2e", primary: "#e4e5e9", accent: "#3b5cf6" },
     light: { sidebar: "#f2f2f2", stage: "#ffffff", surface: "#eeeeee", primary: "#034cff", accent: "#171717" },
+  },
+  megahcoder: {
+    dark: { sidebar: "#110E0A", stage: "#16130F", surface: "#231F1B", primary: "#EAE1DA", accent: "#FDBA45" },
+    light: { sidebar: "#110E0A", stage: "#16130F", surface: "#231F1B", primary: "#EAE1DA", accent: "#FDBA45" },
   },
   "one-dark": {
     dark: { sidebar: "#282c34", stage: "#32363e", surface: "#393e46", primary: "#61afef", accent: "#56b6c2" },
