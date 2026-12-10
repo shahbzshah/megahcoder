@@ -28,6 +28,14 @@ RUN python3 -m venv /opt/browser-use \
     || echo "Chromium pre-install failed; the MCP server installs it on first use instead") \
   && rm -rf /root/.cache/pip
 
+# Litestream 0.5.16: replicates the session SQLite DB to S3-compatible
+# storage (Supabase) so sessions survive a Render restart. Same version
+# and pattern as MegahAI; the binary is static, so copying it out of the
+# official image works on any base. If this COPY fails the image build
+# fails — that is the only hard failure mode: the start script treats a
+# missing binary at runtime as "no replication" and still boots.
+COPY --from=litestream/litestream:0.5.16 /usr/local/bin/litestream /usr/local/bin/litestream
+
 WORKDIR /app
 COPY . .
 RUN bun install

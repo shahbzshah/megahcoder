@@ -14,6 +14,29 @@ NOT do the work in the current folder instead. A build that belongs in a
 new project folder waits for a session in that folder; it is never built
 inside the old one.
 
+## Save the work — push the project to GitHub when done
+
+Render's disk is wiped on restart, so the project repo on GitHub is the
+durable copy of the code. When build work in the current project folder is
+done, or at a clear milestone (a feature working, a fix verified):
+
+1. Commit the project folder with a short message describing the change.
+   Use `git -c user.name=MegahCoder -c user.email=megahcoder@local
+   commit -m "..."` if no git identity is set.
+2. Push it to that project's own GitHub repo — take the repo from the
+   folder's own git remote (`git remote get-url origin`); never invent a
+   repo name. If the folder has no remote, stop and say so: the repo has
+   to be created first.
+3. Authenticate only with the GITHUB_TOKEN env var, via
+   `git -c http.extraHeader="AUTHORIZATION: Basic $(printf
+   'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)" push origin
+   <branch>` — never print, paste, or write the token anywhere, and never
+   put it in a URL, a file, or a commit message.
+4. Never force-push. Never push to any repo other than the current
+   project's own. Exception: /workspace/the-tool — never push The-Tool
+   from here unless Megah explicitly ordered that exact push in this
+   session.
+
 ## Build mode — always route first
 
 When the Build agent is selected, before any coding or planning:
