@@ -22,10 +22,10 @@ beforeEach(() => {
 
 describe("theme preload", () => {
   test.each([
-    { stored: undefined, systemDark: false, scheme: "light", background: "#fafafa" },
-    { stored: "dark", systemDark: false, scheme: "dark", background: "#080808" },
-    { stored: "light", systemDark: true, scheme: "light", background: "#fafafa" },
-    { stored: "system", systemDark: true, scheme: "dark", background: "#080808" },
+    { stored: undefined, systemDark: false, scheme: "light", background: "#16130F" },
+    { stored: "dark", systemDark: false, scheme: "dark", background: "#16130F" },
+    { stored: "light", systemDark: true, scheme: "light", background: "#16130F" },
+    { stored: "system", systemDark: true, scheme: "dark", background: "#16130F" },
   ])(
     "paints the default theme in $scheme for stored scheme $stored (system dark: $systemDark)",
     ({ stored, systemDark, scheme, background }) => {
@@ -34,7 +34,7 @@ describe("theme preload", () => {
       if (stored) localStorage.setItem("opencode-color-scheme", stored)
       run()
 
-      expect(document.documentElement.dataset.theme).toBe("oc-2")
+      expect(document.documentElement.dataset.theme).toBe("megahcoder")
       expect(document.documentElement.dataset.colorScheme).toBe(scheme)
       expect(document.documentElement.style.backgroundColor).toBe(background)
     },
@@ -72,7 +72,7 @@ describe("theme preload", () => {
     localStorage.setItem("opencode-color-scheme", "dark")
     run()
 
-    expect(document.documentElement.style.backgroundColor).toBe("#080808")
+    expect(document.documentElement.style.backgroundColor).toBe("#16130F")
   })
 
   test("ignores a cached background on the default theme", () => {
@@ -80,6 +80,6 @@ describe("theme preload", () => {
     localStorage.setItem("opencode-theme-bg-dark", "#04060b")
     run()
 
-    expect(document.documentElement.style.backgroundColor).toBe("#080808")
+    expect(document.documentElement.style.backgroundColor).toBe("#16130F")
   })
 })
