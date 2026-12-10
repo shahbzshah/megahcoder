@@ -319,7 +319,7 @@ export function AutomationInspector(props: {
       <Show when={failed()}>
         <div
           role="alert"
-          class="flex items-start justify-between gap-4 rounded-[8px] bg-v2-background-bg-layer-01 px-4 py-3.5 shadow-[inset_0_0_0_0.5px_var(--v2-border-border-muted)]"
+          class="flex items-start justify-between gap-4 rounded-[6px] bg-v2-background-bg-layer-01 px-4 py-3.5 shadow-[inset_0_0_0_0.5px_var(--v2-border-border-muted)]"
         >
           <div class="min-w-0 flex-1 text-[13px] leading-5 tracking-[-0.04px]">
               <div class="font-[530] text-v2-state-fg-danger">

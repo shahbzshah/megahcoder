@@ -5,10 +5,11 @@
   font-weight: var(--font-weight-regular);
   line-height: var(--line-height-large);
   letter-spacing: var(--letter-spacing-normal);
-  color: var(--v2-text-text-base);
+  /* The workbench user message is a full-width solid cream panel, not a right-aligned bubble. */
+  color: var(--v2-text-text-inverse);
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: stretch;
   align-self: stretch;
   width: 100%;
   max-width: 100%;
@@ -116,12 +117,11 @@
   }
 
   [data-slot="user-message-body"] {
-    width: fit-content;
-    max-width: min(82%, 64ch);
-    margin-inline-start: auto;
+    width: 100%;
+    max-width: 100%;
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
+    align-items: stretch;
   }
 
   /* Like the iOS app's Voice badge: on the bubble's top leading corner, ringed in the page background. */
@@ -165,13 +165,10 @@
     word-break: break-word;
     overflow: hidden;
     unicode-bidi: plaintext;
-    background: var(--v2-background-bg-layer-02);
+    background: var(--v2-background-bg-inverse);
     border: none;
-    padding: 8px 12px;
-    border-radius: 10px;
-    /* Where two bubbles of a run meet, their trailing corners tighten to 4px. */
-    border-start-end-radius: calc(10px - 6px * var(--user-run-top, 0));
-    border-end-end-radius: calc(10px - 6px * var(--user-run-bottom, 0));
+    padding: 12px 16px;
+    border-radius: 6px;
     transition:
       background-color 150ms ease-out,
       color 150ms ease-out;
@@ -182,14 +179,15 @@
 
     [data-highlight="file"],
     [data-highlight="agent"] {
-      color: var(--v2-text-text-accent);
+      /* Dark amber: the usual accent is unreadable on the cream panel. */
+      color: var(--v2-orange-800);
       font-weight: 440;
       direction: ltr;
       unicode-bidi: isolate;
     }
 
     [data-slot="user-message-mention-prefix"] {
-      color: var(--v2-text-text-accent);
+      color: var(--v2-orange-800);
     }
 
     [data-slot="user-message-link"] {

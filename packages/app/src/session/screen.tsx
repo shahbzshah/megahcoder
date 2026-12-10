@@ -479,7 +479,7 @@ function SessionScreenContent(props: {
   return (
     <>
       <div class="flex-1 min-h-0 flex flex-col gap-2 px-[var(--shell-inline-inset,8px)] pb-[var(--shell-bottom-inset,8px)] pt-[var(--shell-top-inset,8px)]">
-        <div ref={screen.panel.ref} data-pane-row class="relative flex-1 min-h-0 flex flex-col md:flex-row gap-2">
+        <div ref={screen.panel.ref} data-pane-row class="relative flex-1 min-h-0 flex flex-col md:flex-row gap-0">
           <div
             ref={chat}
             class="relative z-10 min-w-0 shrink-0 flex flex-col min-h-0 h-full flex-1 md:flex-none"
@@ -533,7 +533,7 @@ function SessionScreenContent(props: {
                 data-slot="session-side-panel-content"
                 class="absolute inset-y-0 start-0 size-full [contain:layout_style] will-change-[opacity]"
               >
-                <div data-slot="session-side-region" class="absolute inset-0 min-h-0 overflow-visible">
+                <div data-slot="session-side-region" class="absolute inset-0 min-h-0 overflow-visible border-s border-v2-border-border-base">
                   <div data-slot="session-side-region-presence" class="absolute inset-0">
                     <SideRegion
                       screen={props.screen}
@@ -589,7 +589,7 @@ function SessionScreenContent(props: {
               id="bottom-panel"
               aria-label={language.t("session.panel.bottom")}
               inert={!bottomOpen() || undefined}
-              class="size-full min-w-0 flex flex-col overflow-hidden bg-v2-background-bg-base rounded-[10px] shadow-[var(--v2-elevation-raised)]"
+              class="size-full min-w-0 flex flex-col overflow-hidden bg-v2-background-bg-base border-t border-v2-border-border-base"
             >
               <PaneTabs
                 pane={region.pane("bottom")}

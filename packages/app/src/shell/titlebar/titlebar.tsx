@@ -1040,6 +1040,15 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                                             <WindowsAppMenu command={command} platform={platform} />
                                           </div>
                                         </Show>
+                                        <div class="flex min-w-0 flex-1 items-center gap-2">
+                                          <span
+                                            class="size-2 shrink-0 rounded-full bg-current text-v2-text-text-accent"
+                                            aria-hidden="true"
+                                          />
+                                          <span class="min-w-0 truncate font-[var(--font-family-serif)] text-[17px] leading-[var(--line-height-compact)] font-semibold text-v2-text-text-base">
+                                            MegahCoder
+                                          </span>
+                                        </div>
                                         <Show
                                           when={actionInSidebarHeader() && !navigationSessions()}
                                           fallback={<div class="flex-1" />}
@@ -1057,16 +1066,11 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                                           fallback={
                                             <>
                                               {searchButton(true)}
-                                              {automationsButton(true)}
-                                              <Show when={projectNavigation()} fallback={newSessionButton()}>
-                                                {settingsButton()}
-                                              </Show>
+                                              <Show when={!projectNavigation()}>{newSessionButton()}</Show>
                                             </>
                                           }
                                         >
                                           {homeButton(true)}
-                                          {automationsButton(true)}
-                                          {settingsButton()}
                                         </Show>
                                       </div>
                                       <Show
@@ -1129,6 +1133,14 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                                       </Switch>
                                       <SidebarSelectionBar />
                                     </SidebarSelectionProvider>
+                                    {/* The workbench rail anchors Automations and Settings at the bottom, under a
+                                        1px rule; Search and New session stay at the top. */}
+                                    <Show when={!navigationSessions()}>
+                                      <div class="mt-auto flex w-full shrink-0 flex-col gap-[3px] border-t border-v2-border-border-muted pt-1">
+                                        {automationsButton(true)}
+                                        {settingsButton()}
+                                      </div>
+                                    </Show>
                                     <Show when={titlebarItems.ids().length > 0}>
                                       <div data-slot="vertical-tabs-footer" class="mt-2 flex w-full shrink-0 flex-col">
                                         <TitlebarItems items={titlebarItems} vertical />

@@ -48,7 +48,7 @@ export function AutomationsScreen() {
   return (
     <div
       data-slot="automations-panel"
-      class="automations-screen mx-[var(--shell-inline-inset,8px)] mb-[var(--shell-bottom-inset,8px)] mt-[var(--shell-top-inset,8px)] flex min-h-0 flex-1 flex-col self-stretch overflow-hidden rounded-[10px] bg-v2-background-bg-base shadow-[var(--v2-elevation-raised)]"
+      class="automations-screen flex min-h-0 flex-1 flex-col self-stretch overflow-hidden bg-v2-background-bg-base"
     >
       <Show
         when={controller.entries().length > 0}
@@ -60,7 +60,7 @@ export function AutomationsScreen() {
               class="flex h-12 shrink-0 items-center gap-2 px-3"
             >
               <CollapsedSidebarToggleSpace />
-              <h1 class="truncate text-[13px] leading-4 font-[530] tracking-[-0.04px] text-v2-text-text-base">
+              <h1 class="truncate font-[var(--font-family-serif)] text-[20px] leading-[26px] font-semibold text-v2-text-text-base">
                 {language.t("automations.title")}
               </h1>
             </div>
@@ -100,10 +100,10 @@ export function AutomationsScreen() {
         <div data-scrollable class="automations-layout">
           <aside class="automations-sidebar">
             <div data-slot="automations-header" class="mb-[18px] flex shrink-0 flex-col gap-[14px]">
-              <div class="flex h-7 min-w-0 items-center justify-between pl-1.5 pr-1">
+              <div class="flex min-h-7 min-w-0 items-center justify-between pl-1.5 pr-1">
                 <div class="flex min-w-0 items-center">
                   <CollapsedSidebarToggleSpace start={20} class="lg:hidden" />
-                  <h1 class="text-[13px] leading-4 [font-weight:530] tracking-[-0.04px] text-v2-text-text-muted">
+                  <h1 class="font-[var(--font-family-serif)] text-[20px] leading-[26px] font-semibold text-v2-text-text-base">
                     {language.t("automations.title")}
                   </h1>
                 </div>

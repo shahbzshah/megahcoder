@@ -349,22 +349,46 @@ export const settingsPersistence = Persistence.migrate(
         editToolPartsExpanded: Persistence.optional(Schema.Boolean),
       }),
     ),
+    appearance: Persistence.optional(
+      Persistence.legacy({
+        tabLayout: Persistence.optional(Schema.Literals(["horizontal", "vertical", "inbox"])),
+      }),
+    ),
   }).pipe(
     Schema.decode({
       decode: SchemaGetter.transform((value) => {
         const general = value.general
 
-        if (!general || general.timelineDetail !== undefined) return value
+        // The MegahCoder workbench is the 260px side rail, not the top tab strip: a stored layout that is
+        // still the old default follows the new one. An explicit "inbox" choice is untouched.
+        const workbench =
+          general?.sidebarOrganize === "list" || value.appearance?.tabLayout === "horizontal"
+            ? {
+                ...value,
+                general:
+                  general?.sidebarOrganize === "list" ? { ...general, sidebarOrganize: "customize" } : general,
+                appearance:
+                  value.appearance?.tabLayout === "horizontal"
+                    ? { ...value.appearance, tabLayout: "vertical" as const }
+                    : value.appearance,
+              }
+            : value
+
+        const nextGeneral = workbench.general
+
+        if (!nextGeneral || nextGeneral.timelineDetail !== undefined) return workbench
 
         return {
-          ...value,
+          ...workbench,
           general: {
-            ...general,
+            ...nextGeneral,
             timelineDetail: {
-              shell: legacyTimelineActivity(general.shellToolPartsExpanded),
-              edit: legacyTimelineActivity(general.editToolPartsExpanded),
+              shell: legacyTimelineActivity(nextGeneral.shellToolPartsExpanded),
+              edit: legacyTimelineActivity(nextGeneral.editToolPartsExpanded),
               thinking: legacyTimelineActivity(
-                general.reasoningMode === undefined ? general.showReasoningSummaries : general.reasoningMode,
+                nextGeneral.reasoningMode === undefined
+                  ? nextGeneral.showReasoningSummaries
+                  : nextGeneral.reasoningMode,
               ),
             },
           },
@@ -384,12 +408,12 @@ export const defaultSettings: Settings = {
     timelineWidth: "comfortable",
     foldUserMessages: false,
     wrapCodeBlocks: false,
-    sidebarOrganize: "list",
+    sidebarOrganize: "customize",
     mobileTitlebarPosition: "top",
     followUpBehavior: "steer",
     questionSubmitKey: "enter",
   },
-  appearance: { fontSize: 14, mono: "", sans: "", terminal: "", tabLayout: "horizontal", reduceMotion: "system" },
+  appearance: { fontSize: 14, mono: "", sans: "", terminal: "", tabLayout: "vertical", reduceMotion: "system" },
   keybinds: {},
   permissions: { autoApprove: false, autoApproveProjects: {} },
   workspaces: { defaultDestination: "last-used", lastUsed: {} },

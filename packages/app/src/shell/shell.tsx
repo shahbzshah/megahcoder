@@ -6,6 +6,7 @@ import { ResizeHandle } from "@opencode/ui/resize-handle"
 import { useDialog } from "@opencode/ui/context/dialog"
 import { prefersReducedMotion } from "@opencode/ui/motion"
 import { Titlebar } from "@/shell/titlebar/titlebar"
+import "./workbench.css"
 import { usePlatform } from "@/runtime/platform/platform"
 import { ToastRegion } from "@/shell/notifications/toast"
 import { createTipToasts } from "@/tips/model"
@@ -287,13 +288,17 @@ function MainShell(props: ParentProps) {
   ])
   const bottomTitlebar = () => mobile() && preferences.general.mobileTitlebarPosition() === "bottom"
   const dragInset = () => windowDragEnabled(platform) && !mobile()
+  // The MegahCoder workbench sits edge to edge on the web: the 260px rail, the main area and the inspector
+  // meet at 1px borders, not floating panels with an 8px inset. Desktop windows keep their inset for the
+  // native window chrome.
+  const workbenchFlat = () => platform.platform !== "desktop"
 
   return (
     <div
       class="relative bg-v2-background-bg-deep flex-1 min-h-0 min-w-0 flex flex-col select-none [&_input]:select-text [&_textarea]:select-text [&_[contenteditable]]:select-text"
       style={{
         // Mobile panels only need clearance for their outer border.
-        "--shell-inline-inset": mobile() ? "1px" : "8px",
+        "--shell-inline-inset": workbenchFlat() ? "0px" : mobile() ? "1px" : "8px",
         "--session-header-inset-end": verticalTabs() ? "10px" : "12px",
         "--sidebar-inset-start": "11px",
         "--sidebar-inset-end": "3px",
@@ -301,14 +306,18 @@ function MainShell(props: ParentProps) {
           preferences.appearance.tabLayout() === "inbox" || organizedSidebar() ? "var(--shell-inline-inset)" : "0px",
         // A bottom mobile titlebar leaves main's top edge to the safe area. Native Windows chrome supplies the gap;
         // retain outer-outline clearance.
-        "--shell-top-inset": bottomTitlebar()
+        "--shell-top-inset": workbenchFlat()
           ? "0px"
-          : platform.platform === "desktop" && platform.os === "windows"
-            ? "1px"
-            : "8px",
-        "--shell-bottom-inset": bottomTitlebar()
-          ? "8px"
-          : "max(0px, calc(8px - var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))))",
+          : bottomTitlebar()
+            ? "0px"
+            : platform.platform === "desktop" && platform.os === "windows"
+              ? "1px"
+              : "8px",
+        "--shell-bottom-inset": workbenchFlat()
+          ? "0px"
+          : bottomTitlebar()
+            ? "8px"
+            : "max(0px, calc(8px - var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))))",
       }}
     >
       <Titlebar verticalTabs={verticalTabs() ? { mount: state.tabsMount } : undefined} />

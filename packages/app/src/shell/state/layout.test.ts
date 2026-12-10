@@ -36,7 +36,7 @@ describe("layout persistence", () => {
       terminal: { height: 280, opened: false },
       review: { panelOpened: false },
       fileTree: { opened: false, width: 200, tab: "changes" },
-      session: { width: 600 },
+      session: { width: 820 },
       mobileSidebar: { opened: false },
       sessionTabs: {},
       sessionView: {},
@@ -63,6 +63,13 @@ describe("layout persistence", () => {
     const current = decode({ review: { panelOpened: false }, fileTree: { opened: true, width: 260, tab: "all" } })
     expect(current.review).toEqual({ panelOpened: false })
     expect(current.fileTree).toEqual({ opened: true, width: 260, tab: "all" })
+  })
+
+  test("migrates the old workbench rail and timeline widths to the new defaults", () => {
+    expect(decode({ tabsSidebarWidth: 240 }).tabsSidebarWidth).toBe(260)
+    expect(decode({ tabsSidebarWidth: 320 }).tabsSidebarWidth).toBe(320)
+    expect(decode({ session: { width: 600 } }).session.width).toBe(820)
+    expect(decode({ session: { width: 500 } }).session.width).toBe(500)
   })
 
   test("keeps the vertical tabs sidebar's width apart from the legacy sidebar's", () => {

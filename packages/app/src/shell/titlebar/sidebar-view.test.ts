@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test"
+import { describe, expect, setSystemTime, test } from "bun:test"
 import { sidebarView, type SidebarRow, type SidebarViewState } from "./sidebar-view"
 
 function row(overrides: Partial<SidebarRow> & { key: string }): SidebarRow {
@@ -84,6 +84,30 @@ describe("sidebarView", () => {
       ["b", false],
       ["b", false],
     ])
+  })
+
+  test("date grouping splits today from earlier", () => {
+    setSystemTime(new Date("2026-12-10T15:30:00"))
+
+    try {
+      const startOfToday = new Date("2026-12-10T00:00:00").getTime()
+
+      const rows = [
+        row({ key: "today-new", open: false, updated: startOfToday + 15 * 60 * 60 * 1000 }),
+        row({ key: "today-old", open: false, updated: startOfToday + 1000 }),
+        row({ key: "earlier", open: false, updated: startOfToday - 1000 }),
+        row({ key: "draft", open: true, updated: 0 }),
+      ]
+
+      const groups = sidebarView(rows, state({ grouping: "date", ordering: "updated" })).groups
+
+      expect(groups.map((group) => [group.key, group.kind, group.rows.map((item) => item.key)])).toEqual([
+        ["date:today", "date", ["today-new", "today-old"]],
+        ["date:earlier", "date", ["draft", "earlier"]],
+      ])
+    } finally {
+      setSystemTime()
+    }
   })
 
   test("other project group stays last even when it holds the first row", () => {

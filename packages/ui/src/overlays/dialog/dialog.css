@@ -25,8 +25,8 @@
     height: var(--dialog-height);
     max-height: calc(100vh - 32px);
     background: var(--v2-background-bg-layer-01);
-    box-shadow: var(--v2-elevation-overlay);
-    border-radius: 12px;
+    border: 1px solid var(--v2-border-border-base);
+    border-radius: 6px;
     overflow: hidden;
     pointer-events: auto;
 

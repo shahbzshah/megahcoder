@@ -27,6 +27,7 @@ import { Tooltip } from "@opencode/ui/tooltip"
 import { useLanguage } from "@/runtime/i18n/language"
 import { ServerConnection } from "@/runtime/server/registry"
 import { SessionTabAvatarView } from "@/shell/layout/session-tab-avatar"
+import { getRelativeTime } from "@/shell/time"
 import { showToast } from "@/shell/notifications/toast"
 import { sessionLabel } from "@/session/title"
 import { SessionCopyMenu } from "@/session/session-copy-menu"
@@ -233,6 +234,16 @@ export function HomeSessionsView(props: HomeSessionsViewProps) {
   })
   onCleanup(() => dispatchRow({ type: "disposed" }))
 
+  // The workbench greets by time of day, as the Stitch home does.
+  const greeting = () => {
+    const hour = new Date().getHours()
+
+    const key =
+      hour < 12 ? "home.greeting.morning" : hour < 18 ? "home.greeting.afternoon" : "home.greeting.evening"
+
+    return props.language.t(key, { name: "Megah" })
+  }
+
   return (
     <section
       ref={props.onSetHoverTarget}
@@ -243,6 +254,9 @@ export function HomeSessionsView(props: HomeSessionsViewProps) {
         class="sticky top-0 z-30 shrink-0 bg-v2-background-bg-base pb-1 pt-6 md:pb-3 md:pt-12"
         onWheel={props.onWheel}
       >
+        <h1 class="mb-3 font-[var(--font-family-serif)] text-[28px] leading-[34px] font-semibold text-v2-text-text-base md:mb-4">
+          {greeting()}
+        </h1>
         <HomeSessionSearch
           {...props}
           showLocations={showLocations()}
@@ -885,6 +899,13 @@ function HomeSessionRow(
               }
               desktop={props.desktop}
             />
+            <span class="ms-auto hidden shrink-0 text-[12px] leading-[var(--line-height-compact)] text-v2-text-text-faint md:inline">
+              {getRelativeTime(
+                new Date(props.record.session.time.updated).toISOString(),
+                props.language.t,
+                props.language.intl(),
+              )}
+            </span>
           </div>
         </button>
       </Show>

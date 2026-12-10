@@ -50,7 +50,7 @@ const ViewState = Persistence.struct({
 })
 
 const DEFAULT_VIEW: typeof ViewState.Type = {
-  grouping: "project",
+  grouping: "date",
   ordering: "manual",
   show: { recent: true, subagents: false, serverLabels: true },
   collapsed: {},
@@ -567,11 +567,15 @@ export function SidebarCustomized(props: {
   function GroupHeaderView(headerProps: { group: SidebarGroup<Row> }) {
     const group = () => headerProps.group
 
-    const section = () => !!group().children
+    const section = () => !!group().children || group().kind === "date"
 
     const project = () => (group().kind === "project" ? projectLabels().get(group().id) : undefined)
 
     const label = () => {
+      if (group().kind === "date") {
+        return language.t(group().id === "today" ? "sidebar.view.group.today" : "sidebar.view.group.earlier")
+      }
+
       if (group().kind === "server") {
         const conn = connOf(group().id)
 
@@ -650,16 +654,18 @@ export function SidebarCustomized(props: {
           aria-expanded={!group().collapsed}
           onClick={() => setView("collapsed", group().key, !view.collapsed[group().key])}
         >
-          <span class="flex size-4 shrink-0 items-center justify-center">
-            <Show
-              when={project()}
-              fallback={
-                <Icon name={group().kind === "server" ? "server" : "outline-dots"} class="text-v2-icon-icon-muted" />
-              }
-            >
-              {(value) => <ProjectIcon project={value()} />}
-            </Show>
-          </span>
+          <Show when={group().kind !== "date"}>
+            <span class="flex size-4 shrink-0 items-center justify-center">
+              <Show
+                when={project()}
+                fallback={
+                  <Icon name={group().kind === "server" ? "server" : "outline-dots"} class="text-v2-icon-icon-muted" />
+                }
+              >
+                {(value) => <ProjectIcon project={value()} />}
+              </Show>
+            </span>
+          </Show>
           <span class="min-w-0 flex-1 truncate" dir="auto">
             {label()}
           </span>

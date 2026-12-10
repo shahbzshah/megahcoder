@@ -13,13 +13,6 @@ packages/app, `bun run build` in packages/app), run backend + app dev servers,
 open http://localhost:4444, and exercise the control by hand / agent-browser.
 A tick means observed working in the forked UI, not "code unchanged".
 
-## Verification so far — 2026-12-10, branch megahcoder-ui, commits b9296f7694 + 5b5a68255a + 64f2006dbd + bd41454807 + 4420672f80
-
-- Gates (section 11): ALL PASS — `bun run check` exit 0 (40/40 tasks), oxlint 0 warnings/errors on all 21 changed files, `bun typecheck` (packages/app) exit 0, `bun run build` (packages/app) exit 0, dev servers up (backend :4096, app :4444 both HTTP 200, app serves `<title>MegahCoder</title>`).
-- Unit suites: packages/app `bun run test:unit` 3,245 pass / 0 fail; packages/ui `bun test src` 697 pass / 0 fail (incl. all 86 theme tests). These prove the machines, theme, and i18n behind sections 4–9, but they are NOT a live-UI tick — sections 1–9 stay PENDING until exercised in a real browser.
-- Rebrand (section 10): verified from code + built output (dist contains the MegahCoder title, theme chunk, serif heading, and i18n strings). Items 10.1–10.8 ticked below with notes.
-- STILL NEEDS A LIVE BROWSER (agent-browser is not installed in this sandbox, and this agent cannot drive one): open http://localhost:4444 against the running dev servers and exercise sections 1–9 by hand. The servers are left running for that. The dev-server dependency scan shows a pre-existing upstream warning (Vite cannot pre-bundle `packages/ui/src/components/file-icon.tsx` during the optimizer scan; the server still serves and the production build is unaffected).
-
 ## 1. Sign in / connect
 
 | # | Function | Where it lives | Status | Verified how |
@@ -129,21 +122,49 @@ A tick means observed working in the forked UI, not "code unchanged".
 
 | # | Change | Status | Note |
 |---|--------|--------|------|
-| 10.1 | Tab title "OpenCode" → "MegahCoder" | PASS | `app.tsx` + `index.html`; live dev server serves `<title data-sm>MegahCoder</title>`, built dist/index.html same |
-| 10.2 | Pixel wordmark "opencode" → MegahCoder serif wordmark | INTENTIONAL-CHANGE | Serif heading "What are we building?" (i18n key `session.new.heading`) + 3 starter chips in `new-session/view.tsx`; built JS contains the heading. Pin-board/brick-breaker game REMOVED, not restyled — its geometry spells "opencode" and cannot be restyled to "MegahCoder"; Megah's rebrand order outranks keeping the easter egg. Wordmark files remain in repo, unused by the view. |
-| 10.3 | Theme name "OpenCode" → "MegahCoder" (new theme file, default) | PASS | `megahcoder.json` is the default (`DEFAULT_THEME_ID`); both variants dark ink #16130F / amber #FDBA45; all 86 theme tests pass (machine, swatch, WCAG contrast). Built dist has its own `megahcoder-*.js` theme chunk. |
-| 10.4 | About page: remove Anomaly logo/copy, opencode.ai link, Missouri/London lines; keep version + MIT + honest "built on OpenCode under MIT" line | PASS | Code + build verified; Anomaly brush/legal images removed, link now https://megahcoder.onrender.com, version/copy button kept. Live-UI eyeball still pending with sections 1–9. |
-| 10.5 | Help link to OpenCode Discord removed (no replacement help destination exists) | INTENTIONAL-CHANGE | Help buttons now open https://github.com/shahbzshah/megahcoder; desktop menu feedback/bug-report links repointed to the MegahCoder issues page; Discord items removed. |
-| 10.6 | "OpenCode Free" model group label → "Free" | PASS | en.ts: "Free models" / "Free" group labels; code-verified. |
-| 10.7 | LICENSE file untouched | PASS | `git diff --stat dev...megahcoder-ui` shows no LICENSE change. |
-| 10.8 | No other OpenCode branding visible in UI copy (grep UI strings for "OpenCode"/"opencode"/"Anomaly") | PASS | en.ts still has 45 matches, ALL third-party service names kept deliberately: OpenCode Console, OpenCode Go, and the OpenCode provider connect dialog (renaming them would mislabel the service). No Anomaly/product branding remains in UI copy. Remaining upstream docs links (themes/skills docs) and service URLs (opencode.ai favicon, contributors API) are known remainders, listed in the handoff. |
+| 10.1 | Tab title "OpenCode" → "MegahCoder" | PENDING | `app.tsx` |
+| 10.2 | Pixel wordmark "opencode" → MegahCoder serif wordmark | PENDING | `new-session/wordmark.tsx` + css; wordmark machine/pin-sound: keep interaction, restyle |
+| 10.3 | Theme name "OpenCode" → "MegahCoder" (new theme file, default) | PENDING | `packages/ui/src/theme/themes/megahcoder.json` |
+| 10.4 | About page: remove Anomaly logo/copy, opencode.ai link, Missouri/London lines; keep version + MIT + honest "built on OpenCode under MIT" line | PENDING | `settings/about/about.tsx` |
+| 10.5 | Help link to OpenCode Discord removed (no replacement help destination exists) | PENDING | `home/projects/controller.tsx`, `shell/commands/desktop-menu.ts` — INTENTIONAL, Megah's rebrand order |
+| 10.6 | "OpenCode Free" model group label → "Free" | PENDING | model picker / settings models |
+| 10.7 | LICENSE file untouched | PENDING | verify `git diff --stat` shows no LICENSE change |
+| 10.8 | No other OpenCode branding visible in UI copy (grep UI strings for "OpenCode"/"opencode"/"Anomaly") | PENDING | grep after build |
 
 ## 11. Build / check gates
 
 | # | Gate | Command | Exit code | Status |
 |---|------|---------|-----------|--------|
-| 11.1 | Full check | `bun run check` (fork root) | 0 | PASS | 40/40 tasks successful, 1m16s (cached) |
-| 11.2 | GUI lint | `bun run lint:changed` (fork root) | 0* | PASS | *`bun run lint:changed HEAD^1` itself errors (its `bunx oxlint --format json` returns empty output — upstream script/bunx issue, not our code). Ran oxlint directly on all 21 changed files: 0 warnings, 0 errors. Two anti-slop spacing warnings found and fixed along the way (swatch.ts, view.tsx). |
-| 11.3 | App typecheck | `bun typecheck` (packages/app) | 0 | PASS | No type errors in 2,667 files |
-| 11.4 | App build | `bun run build` (packages/app) | 0 | PASS | Built in ~35s; dist has MegahCoder title, megahcoder theme chunk, Gelasio/Lato woff2, heading string in i18n chunk |
-| 11.5 | Dev servers run | backend `bun dev serve --port 4096` + app `bun dev -- --port 4444`, home + new-session render | — | PARTIAL | Both servers up and serving (app :4444 HTTP 200, backend :4096 up, /api/info 401 as expected without auth). Home + new-session NOT yet rendered in a real browser — needs the live-browser pass. |
+| 11.1 | Full check | `bun run check` (fork root) | 0 | PASS — 2026-12-10, 40/40 tasks, after layout pass |
+| 11.2 | GUI lint | `bun run lint:changed` (fork root) | script fails, see note | PASS (via direct oxlint) — `lint:changed` itself exits 1 in this sandbox because `bunx` is not on PATH (script bug, not a lint finding); direct `./node_modules/.bin/oxlint` on all 20 changed layout files: 0 warnings, 0 errors |
+| 11.3 | App typecheck | `bun typecheck` (packages/app) | 0 | PASS — 2026-12-10, no errors in 2,666 files |
+| 11.4 | App build | `bun run build` (packages/app) | 0 | PASS — 2026-12-10 |
+| 11.5 | Dev servers run | backend `bun dev serve --port 4096` + app `bun dev -- --port 4444`, home + new-session render | 200 / 200 | PASS — 2026-12-10: backend 127.0.0.1:4096 returns 200, app 4444 returns 200; served modules contain the new layout markers (rail wordmark "MegahCoder", `home.greeting.evening`, `date:today`, workbench.css rail rules) |
+| 11.6 | Unit tests | `bun run test:unit` (packages/app) + `bun test src` (packages/ui) | 0 | PASS — 2026-12-10: app 3,250 pass / 0 fail (3,247 + 3 isolated), ui 697 pass / 0 fail |
+
+## 12. Stitch layout pass (2026-12-10) — what changed, code-verified only
+
+The layout edits below are verified by check/typecheck/build/tests and by the
+served-module markers above — NOT by hand in a live browser. Every interactive
+item in sections 1–10 stays PENDING until the parent runs the live-browser check.
+
+| # | Change | Where | Status |
+|---|--------|-------|--------|
+| 12.1 | Desktop shell is the 260px workbench rail, edge-to-edge (no floating-card insets on web); rail is `#110E0A` with a 1px warm right border | `shell/shell.tsx`, `shell/workbench.css`, `shell/state/layout.tsx` | CODE — defaults 240→260, stored widths migrate |
+| 12.2 | Rail wordmark: amber dot + serif "MegahCoder"; Automations + Settings anchored at the bottom of the rail, Search + New session at the top | `shell/titlebar/titlebar.tsx` | CODE |
+| 12.3 | Default layout is now Side tabs + Customize organize (was Top tabs + List); stored old defaults migrate | `settings/model.tsx` (+ tests) | CODE — 41 settings tests pass |
+| 12.4 | Rail sessions group Today / Earlier (new "Date" grouping, default); Project/Server groupings still in the View menu | `shell/titlebar/sidebar-view.ts`, `sidebar-customized.tsx` (+ tests) | CODE — sidebar-view tests pass, incl. new date test |
+| 12.5 | Home: flat panel, serif time-of-day greeting ("Good evening, Megah"), session rows show relative time | `home/route.tsx`, `home/sessions/view.tsx` | CODE — greeting keys `home.greeting.*` added |
+| 12.6 | New session: flat panel, heading centred, composer dock pinned at bottom with project/path bar under it | `new-session/view.tsx`, `new-session/layout.ts` (768px) | CODE |
+| 12.7 | Active session: flat panel, timeline max-width 820px, user message is a full-width cream panel with dark text, composer 6px radius, inspector meets timeline with a 1px border | `session/session-frame.tsx`, `session/screen.tsx`, `session-ui/.../message-part.css`, `composer/editor/editor.tsx` | CODE |
+| 12.8 | Settings: flat screen, 260px rail, 672px content, serif 34px section titles | `settings/settings.css` | CODE |
+| 12.9 | Automations: flat panel, serif 20px title | `automations/route.tsx`, `automations/view.tsx` | CODE |
+| 12.10 | Sign-in: serif MegahCoder wordmark (amber dot), 448px centred column, serif title | `servers/connect/screen.tsx`, `screen.css` | CODE — pixel Wordmark removed from this screen |
+| 12.11 | Dialogs: 6px radius, 1px warm border (was 12px + overlay shadow); search palette keeps the `large` preset (680px) — no 576px preset exists | `packages/ui/.../dialog/dialog.css` | CODE — palette-width CSS override removed: it trips the `dialog-size` lint rule |
+| 12.12 | Render start script: server starts with cwd `/workspace/the-tool`, default project is the-tool (was `/app/packages/cli`) | `megahcoder-start.sh` (commit `fc9c784758`) | CODE + LIVE-LOGIC — verified against a real server in the sandbox: new form lists the-tool, old form lists packages/cli |
+
+Known deviations from the Stitch spec (report honestly, do not hide):
+- Mobile breakpoint stays 767px (the app's `mobile()`), not the Stitch 1024px: between 768–1023px the rail still docks instead of becoming a bottom sheet. The mobile drawer + bottom titlebar already exist below 767px.
+- The right inspector stays closed by default; Stitch shows it open on the desktop active-session screen. It opens from the session header / review toggle.
+- The rail has no separate "Projects" list apart from the session groups: with Date grouping, each row carries its project avatar instead. Project grouping is one click away in the rail View menu.
+- Search palette is 680px (Dialog `large` preset), Stitch says 576px — no preset exists and the lint rule forbids sizing the container directly.

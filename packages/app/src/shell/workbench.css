@@ -1,0 +1,17 @@
+/* MegahCoder workbench layout (Stitch design system).
+ *
+ * Layout-only shell overrides: the docked rail, the flattened panels and the composer dock.
+ * Surfaces use theme tokens only — no literal colors, no gradients, no rounded card look.
+ * No `:has()` selectors here: the timeline stability rules forbid them on containers that
+ * hold the timeline. */
+
+/* The docked rail is the deepest surface with a 1px warm right border, at the design's 16px inset. */
+aside[data-slot="vertical-tabs-sidebar"] {
+  border-inline-end: 1px solid var(--v2-border-border-base);
+}
+
+aside[data-slot="vertical-tabs-sidebar"] [data-slot="vertical-tabs-mount"] {
+  background-color: var(--v2-grey-1200);
+  padding-inline-start: 16px;
+  padding-inline-end: 16px;
+}

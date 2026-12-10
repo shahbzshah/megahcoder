@@ -1,4 +1,4 @@
-export type SidebarGrouping = "none" | "project" | "server-project" | "server"
+export type SidebarGrouping = "none" | "project" | "server-project" | "server" | "date"
 
 export type SidebarOrdering = "manual" | "updated" | "created" | "attention"
 
@@ -39,7 +39,7 @@ export type SidebarRow = {
 
 export type SidebarGroup<R extends SidebarRow> = {
   key: string
-  kind: "all" | "project" | "server"
+  kind: "all" | "project" | "server" | "date"
   /** The project ID, "other", the server key, or "all". */
   id: string
   /** The server of a server group, or of a project group nested in one. */
@@ -60,7 +60,7 @@ export type SidebarView<R extends SidebarRow> = {
 
 export const SIDEBAR_STATUSES: readonly SidebarStatus[] = ["running", "input", "unread", "failed", "idle"]
 
-export const SIDEBAR_GROUPINGS: readonly SidebarGrouping[] = ["none", "project", "server-project", "server"]
+export const SIDEBAR_GROUPINGS: readonly SidebarGrouping[] = ["none", "project", "server-project", "server", "date"]
 
 export const SIDEBAR_ORDERINGS: readonly SidebarOrdering[] = ["manual", "updated", "created", "attention"]
 
@@ -153,6 +153,11 @@ function buildGroups<R extends SidebarRow>(top: R[], withChildren: (row: R) => R
     return projectBuckets(top, "", undefined).map((bucket) => leaf(bucket, withChildren, collapsed))
   }
 
+  // The workbench rail groups sessions Today / Earlier, by local day.
+  if (state.grouping === "date") {
+    return dateBuckets(top).map((bucket) => leaf(bucket, withChildren, collapsed))
+  }
+
   const servers = [...Map.groupBy(top, (row) => row.server)]
 
   if (state.grouping === "server") {
@@ -177,6 +182,24 @@ function buildGroups<R extends SidebarRow>(top: R[], withChildren: (row: R) => R
       children: nested,
     }
   })
+}
+
+/** Date buckets in recency order, omitting the empty one; rows never updated (drafts) land in Earlier. */
+function dateBuckets<R extends SidebarRow>(rows: R[]): Bucket<R>[] {
+  const startOfToday = new Date()
+  startOfToday.setHours(0, 0, 0, 0)
+
+  const today = rows.filter((row) => row.updated >= startOfToday.getTime())
+  const earlier = rows.filter((row) => row.updated < startOfToday.getTime())
+
+  return [
+    ...(today.length > 0
+      ? [{ key: "date:today", kind: "date" as const, id: "today", server: undefined, rows: today }]
+      : []),
+    ...(earlier.length > 0
+      ? [{ key: "date:earlier", kind: "date" as const, id: "earlier", server: undefined, rows: earlier }]
+      : []),
+  ]
 }
 
 /** Project buckets in first-row order, with rows lacking a project in a trailing "other" bucket. */

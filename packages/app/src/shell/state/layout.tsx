@@ -47,11 +47,11 @@ import {
 
 const DEFAULT_SIDEBAR_WIDTH = 344
 
-const DEFAULT_TABS_SIDEBAR_WIDTH = 240
+const DEFAULT_TABS_SIDEBAR_WIDTH = 260
 
 const DEFAULT_FILE_TREE_WIDTH = 200
 
-const DEFAULT_SESSION_WIDTH = 600
+const DEFAULT_SESSION_WIDTH = 820
 
 const DEFAULT_DOCK_HEIGHT = 280
 
@@ -210,6 +210,11 @@ export const layoutPersistence = Persistence.migrate(
         tab: Persistence.optional(Schema.Literals(["changes", "all"])),
       }),
     ),
+    session: Persistence.optional(
+      Persistence.legacy({
+        width: Persistence.optional(Schema.Finite),
+      }),
+    ),
     sessionTabs: layoutSchema.fields.sessionTabs,
     sessionView: layoutSchema.fields.sessionView,
   }).pipe(
@@ -232,6 +237,12 @@ export const layoutPersistence = Persistence.migrate(
                 tab: "changes" as const,
               }
             : value.fileTree,
+        // The workbench rail widened 240 → 260 and the session timeline 600 → 820 (MegahCoder design
+        // system); a stored width that is still the old default follows the new one, a dragged width stays.
+        tabsSidebarWidth:
+          value.tabsSidebarWidth === 240 ? DEFAULT_TABS_SIDEBAR_WIDTH : value.tabsSidebarWidth,
+        session:
+          value.session?.width === 600 ? { width: DEFAULT_SESSION_WIDTH } : value.session,
         sessionTabs: Object.fromEntries(
           Object.entries(value.sessionTabs)
             .filter(([key]) => SessionStateKey.is(key))

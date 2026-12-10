@@ -79,17 +79,17 @@ export function NewSessionView(props: {
     })
 
   return (
-    <div class="@container relative flex flex-col min-h-0 h-full flex-1">
+    <div class="@container relative flex min-h-0 h-full flex-1 flex-col">
       <div
         data-component="new-session"
         data-focus-scope
-        class="relative isolate flex-1 min-h-0 overflow-hidden rounded-[10px] bg-v2-background-bg-base shadow-[var(--v2-elevation-raised)]"
+        class="relative isolate flex min-h-0 flex-1 flex-col overflow-hidden bg-v2-background-bg-base"
       >
         <ComposerDropzone
           active={props.composer.state.drag === "active"}
           input={props.composer.model.selection.current()?.capabilities.input}
         />
-        <div class="absolute inset-x-0 top-[25.375%] flex justify-center px-6">
+        <div class="flex min-h-0 flex-1 items-center justify-center px-6">
           <div class={NEW_SESSION_CONTENT_WIDTH}>
             <h1 class="font-[var(--font-family-serif)] text-[40px] leading-[46px] font-semibold text-v2-text-text-base">
               {language.t("session.new.heading")}
@@ -107,28 +107,31 @@ export function NewSessionView(props: {
                 )}
               </For>
             </div>
-            <div class="mt-8 flex flex-col gap-3">
-              <div data-slot="new-session-composer" class="flex flex-col gap-1">
-                <div class="relative z-10">
-                  <Composer model={props.composer} />
-                </div>
-                <Show when={props.project.selected()}>
-                  {(project) => (
-                    <NewSessionLocation
-                      project={project()}
-                      workspace={props.workspace}
-                      onDone={props.composer.restoreFocus}
-                      onboarding={onboardingReady() && !onboarding.used && props.workspace.bar.visible()}
-                      onProjects={() => location()}
-                      onWorktree={project().id && project().vcs === "git" ? () => location(project()) : undefined}
-                    />
-                  )}
-                </Show>
+          </div>
+        </div>
+        {/* The composer dock pins to the bottom, with the project/path bar under it. */}
+        <div class="shrink-0 border-t border-v2-border-border-muted px-6 pt-4 pb-6">
+          <div class={`${NEW_SESSION_CONTENT_WIDTH} mx-auto flex flex-col gap-3`}>
+            <div data-slot="new-session-composer" class="flex flex-col gap-1">
+              <div class="relative z-10">
+                <Composer model={props.composer} />
               </div>
-              <Show when={props.project.empty()}>
-                <PromptProjectAddButton controller={props.project} />
+              <Show when={props.project.selected()}>
+                {(project) => (
+                  <NewSessionLocation
+                    project={project()}
+                    workspace={props.workspace}
+                    onDone={props.composer.restoreFocus}
+                    onboarding={onboardingReady() && !onboarding.used && props.workspace.bar.visible()}
+                    onProjects={() => location()}
+                    onWorktree={project().id && project().vcs === "git" ? () => location(project()) : undefined}
+                  />
+                )}
               </Show>
             </div>
+            <Show when={props.project.empty()}>
+              <PromptProjectAddButton controller={props.project} />
+            </Show>
           </div>
         </div>
         <NewSessionTips selection={props.composer.model.selection} onDone={props.composer.restoreFocus} />

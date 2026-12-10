@@ -104,7 +104,7 @@ describe("settings schema", () => {
         timelineWidth: "comfortable",
         foldUserMessages: false,
         wrapCodeBlocks: false,
-        sidebarOrganize: "list",
+        sidebarOrganize: "customize",
         mobileTitlebarPosition: "top",
         followUpBehavior: "steer",
         questionSubmitKey: "enter",
@@ -114,7 +114,7 @@ describe("settings schema", () => {
         mono: "",
         sans: "",
         terminal: "",
-        tabLayout: "horizontal",
+        tabLayout: "vertical",
         reduceMotion: "system",
       },
       keybinds: {},
@@ -135,7 +135,7 @@ describe("settings schema", () => {
     })
   })
 
-  test.each(["list", "projects", "customize", "recent", "consolidated"])(
+  test.each(["projects", "customize", "recent", "consolidated"])(
     "round trips saved side-tab organization %s",
     (mode) => {
       const settings = decode({ general: { sidebarOrganize: mode } })
@@ -143,13 +143,20 @@ describe("settings schema", () => {
     },
   )
 
+  test("the old list organization and horizontal tab layout migrate to the workbench rail", () => {
+    const settings = decode({ general: { sidebarOrganize: "list" }, appearance: { tabLayout: "horizontal" } })
+    expect(settings.general.sidebarOrganize).toBe("customize")
+    expect(settings.appearance.tabLayout).toBe("vertical")
+    expect(decode(encode(settings)).general.sidebarOrganize).toBe("customize")
+  })
+
   test("the retired Projects organization moves to Consolidated where offered, and to Customize elsewhere", () => {
     expect(resolveSidebarOrganize("projects", ["list", "customize", "recent", "consolidated"])).toBe("consolidated")
     expect(resolveSidebarOrganize("projects", ["list", "customize"])).toBe("customize")
   })
 
   test("the retired Recent sessions switch does not opt into Recent organization", () => {
-    expect(decode({ general: { recentSessions: true } }).general.sidebarOrganize).toBe("list")
+    expect(decode({ general: { recentSessions: true } }).general.sidebarOrganize).toBe("customize")
   })
 
   test("defaults invalid preferences locally while retaining valid siblings", () => {
@@ -182,7 +189,7 @@ describe("settings schema", () => {
       questionSubmitKey: "enter",
       backgroundActivity: "left",
       timelineWidth: "comfortable",
-      sidebarOrganize: "list",
+      sidebarOrganize: "customize",
     })
     expect(settings.appearance).toEqual({
       fontSize: 14,
