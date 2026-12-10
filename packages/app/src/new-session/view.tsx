@@ -48,6 +48,8 @@ export function NewSessionView(props: {
   workspace: NewSessionWorkspaceController
   location: ReturnType<typeof useNewSessionLocationDialog>
 }) {
+  const language = useLanguage()
+
   const [onboarding, setOnboarding, , onboardingReady] = persisted(
     Persist.global("workspace-onboarding"),
     WorkspaceOnboardingSchema,
@@ -57,10 +59,14 @@ export function NewSessionView(props: {
   // MegahCoder starter chips: fill the composer with a common first prompt.
   // The pixel wordmark, pin board and brick-breaker game they replace spelled
   // "opencode" in their geometry, so they cannot be restyled to MegahCoder.
-  const starterPrompts = ["List the project files", "Fix a bug", "Plan a feature"] as const
+  const starterPrompts = [
+    "session.new.starter.listFiles",
+    "session.new.starter.fixBug",
+    "session.new.starter.planFeature",
+  ] as const
 
-  const useStarter = (text: string) => {
-    props.composer.onInput(text)
+  const useStarter = (key: (typeof starterPrompts)[number]) => {
+    props.composer.onInput(language.t(key))
     props.composer.restoreFocus()
   }
 
@@ -86,17 +92,17 @@ export function NewSessionView(props: {
         <div class="absolute inset-x-0 top-[25.375%] flex justify-center px-6">
           <div class={NEW_SESSION_CONTENT_WIDTH}>
             <h1 class="font-[var(--font-family-serif)] text-[40px] leading-[46px] font-semibold text-v2-text-text-base">
-              What are we building?
+              {language.t("session.new.heading")}
             </h1>
             <div class="mt-4 flex flex-wrap gap-2">
               <For each={starterPrompts}>
-                {(text) => (
+                {(key) => (
                   <button
                     type="button"
                     class="rounded-[4px] border border-v2-border-border-base bg-v2-background-bg-layer-01 px-3 py-1.5 text-sm text-v2-text-text-base transition-colors hover:border-v2-border-border-hover hover:bg-v2-background-bg-layer-02"
-                    onClick={() => useStarter(text)}
+                    onClick={() => useStarter(key)}
                   >
-                    {text}
+                    {language.t(key)}
                   </button>
                 )}
               </For>

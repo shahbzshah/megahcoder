@@ -922,6 +922,10 @@ export const dict = {
   "session.question.minimize": "Minimize question",
   "session.question.restore": "Restore question",
 
+  "session.new.heading": "What are we building?",
+  "session.new.starter.listFiles": "List the project files",
+  "session.new.starter.fixBug": "Fix a bug",
+  "session.new.starter.planFeature": "Plan a feature",
   "session.new.project.new": "New project",
   "session.new.project.search": "Search projects",
   "session.new.project.other.search": "Search other projects",

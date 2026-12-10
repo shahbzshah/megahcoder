@@ -233,16 +233,16 @@ test.each(["local", "dev", "beta", "prod", undefined] as const)("Recent availabi
   expect(recentSessionsAvailable("web", channel)).toBe(false)
 })
 
-test("font defaults are Inter and OpenMono", () => {
-  expect(sansDefault).toBe("Inter")
+test("font defaults are Lato and OpenMono", () => {
+  expect(sansDefault).toBe("Lato")
   expect(monoDefault).toBe("OpenMono")
 })
 
 test.each([
-  { name: "sans", family: sansFontFamily, font: undefined, prefix: '"Inter", ' },
-  { name: "sans", family: sansFontFamily, font: "", prefix: '"Inter", ' },
-  { name: "sans", family: sansFontFamily, font: "   ", prefix: '"Inter", ' },
-  { name: "sans", family: sansFontFamily, font: "Custom Sans", prefix: '"Custom Sans", "Inter", ' },
+  { name: "sans", family: sansFontFamily, font: undefined, prefix: '"Lato", ' },
+  { name: "sans", family: sansFontFamily, font: "", prefix: '"Lato", ' },
+  { name: "sans", family: sansFontFamily, font: "   ", prefix: '"Lato", ' },
+  { name: "sans", family: sansFontFamily, font: "Custom Sans", prefix: '"Custom Sans", "Lato", ' },
   { name: "mono", family: monoFontFamily, font: undefined, prefix: '"OpenMono", ' },
   { name: "mono", family: monoFontFamily, font: "", prefix: '"OpenMono", ' },
   { name: "mono", family: monoFontFamily, font: "   ", prefix: '"OpenMono", ' },
