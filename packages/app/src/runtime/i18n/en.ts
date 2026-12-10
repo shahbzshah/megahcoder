@@ -1104,6 +1104,15 @@ export const dict = {
   "settings.tab.projects": "Projects",
   "settings.tab.extensions": "Extensions",
   "settings.tab.experimental": "Experimental",
+  "settings.tab.godMode": "God mode",
+  "settings.godMode.description":
+    "God mode builds without asking. These switches control what it may do on its own inside the project folder. Leaving the project folder and destructive actions — pushes, deploys, deletes outside the project, payments — always ask and cannot be switched on.",
+  "settings.godMode.row.shell.title": "Auto-allow shell commands",
+  "settings.godMode.row.shell.description":
+    "Let God mode run shell commands inside the project folder — installs, builds, starting the server — without asking first. Off means every command asks.",
+  "settings.godMode.row.edit.title": "Auto-allow file writes and edits",
+  "settings.godMode.row.edit.description":
+    "Let God mode write and edit files inside the project folder without asking first. Off means every write asks.",
   "settings.experimental.description": "Try experimental features",
   "settings.experimental.row.newTimeline.title": "New timeline",
   "settings.experimental.row.newTimeline.description":

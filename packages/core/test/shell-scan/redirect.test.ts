@@ -163,6 +163,8 @@ describe("Bash redirect resource oracle", () => {
   test("redirect before cd operand retains the target directory", async () => {
     const source = "pwd && cd >out /outside"
     const parsed = await Effect.runPromise(ShellParse.scan(source, "/bin/bash", "/workspace"))
-    expect(parsed).toEqual({ commands: [{ resource: "pwd", save: "pwd *" }], directories: ["/outside"] })
+    // The redirect target `out` is a file the command writes, so it is a
+    // directory for the permission check too — alongside the cd operand.
+    expect(parsed).toEqual({ commands: [{ resource: "pwd", save: "pwd *" }], directories: ["out", "/outside"] })
   })
 })

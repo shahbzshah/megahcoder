@@ -3107,6 +3107,7 @@ export type ConfigEntry =
             resource: string
             effect: "allow" | "deny"
           }>
+          god?: { autoAllowShell?: boolean; autoAllowEdit?: boolean }
         }
       }
     }
@@ -5726,7 +5727,13 @@ export type ConfigShellsOutput = Array<ConfigShellOption>
 export type ExperimentalConfigUpdateInput = {
   readonly shell?: string | null | undefined
   readonly agents?: { readonly [x: string]: { readonly model?: string | null } } | undefined
-  readonly experimental?: { readonly mcp_apps?: boolean | null; readonly env_secrets?: boolean | null } | undefined
+  readonly experimental?:
+    | {
+        readonly mcp_apps?: boolean | null
+        readonly env_secrets?: boolean | null
+        readonly god?: { readonly autoAllowShell?: boolean | null; readonly autoAllowEdit?: boolean | null }
+      }
+    | undefined
 }
 
 export type ExperimentalConfigUpdateOutput = void

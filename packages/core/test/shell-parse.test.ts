@@ -209,7 +209,10 @@ describe("ShellParse", () => {
         { resource: ">> ~/.zshrc <<< 'x'", save: ">> *" },
         { resource: "export -p > ~/.bashrc", save: "export *" },
       ],
-      directories: [],
+      // Redirect targets are files the command writes, so they are
+      // directories for the permission check even though the command has no
+      // directory operands. The here-string 'x' names no file.
+      directories: [path.join(os.homedir(), ".zshrc"), path.join(os.homedir(), ".bashrc")],
     })
 
     const methods = await Effect.runPromise(
@@ -223,6 +226,23 @@ describe("ShellParse", () => {
       ],
       directories: [],
     })
+  })
+
+  test("extracts redirect targets as directories, except device targets and bare fds", async () => {
+    const result = await Effect.runPromise(
+      ShellParse.scan(
+        "echo hi > /outside/log.txt 2> err.log; cat < /elsewhere/input > out.txt; echo done > /dev/null 2>&1; echo x > ~/notes.txt",
+        "/bin/bash",
+        "/workspace",
+      ),
+    )
+    expect(result.directories).toEqual([
+      "/outside/log.txt",
+      "err.log",
+      "/elsewhere/input",
+      "out.txt",
+      path.join(os.homedir(), "notes.txt"),
+    ])
   })
 
   test("extracts PowerShell directory parameters", async () => {

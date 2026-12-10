@@ -223,7 +223,6 @@ const pre = [
   ForkNoticePlugin.Plugin,
   HomeMemoryPlugin.Plugin,
   PlanPlugin.Plugin,
-  GodPlugin.Plugin,
   CommandPlugin.Plugin,
   GoalPlugin.Plugin,
   SkillPlugin.Plugin,
@@ -269,6 +268,14 @@ const post = [
   ConfigInstructionPlugin.Plugin,
   ConfigReferencePlugin.Plugin,
   ConfigAgentPlugin.Plugin,
+  // God mode runs here, not in `pre`: its allow rules (shell, edit, read)
+  // must be appended AFTER the config permission rules ConfigAgentPlugin
+  // just pushed onto every agent, because permission rules are
+  // last-match-wins. If God ran in `pre`, the config `ask` rules would
+  // override its allows and God mode would keep showing permission popups.
+  // The boundary is unaffected: it is the separate `external_directory`
+  // action, still denied by config for every agent.
+  GodPlugin.Plugin,
   BrowserPlugin,
   ConfigCommandPlugin.Plugin,
   ConfigObservers.compaction,

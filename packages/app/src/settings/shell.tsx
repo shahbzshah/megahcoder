@@ -17,6 +17,7 @@ import { SettingsNotifications } from "./notifications/notifications"
 import { SettingsProviders } from "./providers/providers"
 import { SettingsModels } from "./models/models"
 import { SettingsRoles } from "./roles/roles"
+import { SettingsGodMode } from "./god-mode/god-mode"
 import { SettingsSecrets } from "./secrets/secrets"
 import { SettingsServerGeneral, SettingsServerList } from "./servers/servers"
 import { SettingsServerSwitcher } from "./servers/switcher"
@@ -51,6 +52,7 @@ const serverTabs = [
   { value: "providers", icon: pageIcons.providers, label: "settings.providers.title" },
   { value: "models", icon: pageIcons.models, label: "settings.models.title" },
   { value: "roles", icon: pageIcons.roles, label: "settings.roles.title" },
+  { value: "god-mode", icon: pageIcons["god-mode"], label: "settings.tab.godMode" },
   { value: "secrets", icon: pageIcons.secrets, label: "settings.tab.secrets" },
   { value: "extensions", icon: pageIcons.extensions, label: "settings.tab.extensions" },
   { value: "projects", icon: pageIcons.projects, label: "settings.tab.projects" },
@@ -62,6 +64,7 @@ const serverPages = {
   providers: { title: "settings.providers.title", description: "settings.providers.description" },
   models: { title: "settings.models.title", description: "settings.models.description" },
   roles: { title: "settings.roles.title", description: "settings.roles.description" },
+  "god-mode": { title: "settings.tab.godMode", description: "settings.godMode.description" },
   secrets: { title: "settings.secrets.title", description: "settings.secrets.description" },
   extensions: { title: "settings.tab.extensions", description: "settings.extensions.description" },
   projects: { title: "settings.projects.title", description: "settings.projects.description" },
@@ -346,6 +349,9 @@ function RootSettings() {
                 <SettingsRoles directory={activeDirectory()} headerAction={<SettingsServerSwitcher />} />
               </SettingsPanel>
             </Show>
+            <SettingsPanel value="god-mode">
+              <SettingsGodMode />
+            </SettingsPanel>
             <SettingsPanel value="secrets">
               <SettingsSecrets headerAction={<SettingsServerSwitcher />} />
             </SettingsPanel>

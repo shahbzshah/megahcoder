@@ -76,4 +76,13 @@ export class Info extends Schema.Class<Info>("ConfigExperimental.Info")({
   policies: ConfigPolicy.Info.pipe(Schema.Array, optional).annotate({
     description: "Deprecated: use top-level policies. Ordered policies controlling access to configured resources",
   }),
+  god: Schema.Struct({
+    autoAllowShell: Schema.Boolean.pipe(optional),
+    autoAllowEdit: Schema.Boolean.pipe(optional),
+  })
+    .pipe(optional)
+    .annotate({
+      description:
+        "God mode auto-allow toggles, set from MegahCoder Settings. Each defaults to true (auto-allowed) when unset. autoAllowShell lets God mode run shell commands inside the project folder without asking; autoAllowEdit lets it write and edit files there without asking. Leaving the project folder and destructive actions always ask and cannot be toggled on.",
+    }),
 }) {}

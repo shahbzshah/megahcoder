@@ -15,6 +15,7 @@ export const pageIcons = {
   secrets: "lock",
   extensions: "extensions",
   servers: "server",
+  "god-mode": "bolt",
   experimental: "flask",
   about: "info",
 } as const satisfies Record<SettingsRootTab, IconProps["name"]>
@@ -32,6 +33,7 @@ export const pageLabels = {
   secrets: "settings.tab.secrets",
   extensions: "settings.tab.extensions",
   servers: "settings.section.server",
+  "god-mode": "settings.tab.godMode",
   experimental: "settings.tab.experimental",
   about: "settings.tab.about",
 } as const satisfies Record<SettingsRootTab, Parameters<ReturnType<typeof useLanguage>["t"]>[0]>

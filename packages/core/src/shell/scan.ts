@@ -24,6 +24,10 @@ type Command = {
   redirectWordCount?: number
   // Exclusive prefix end relative to resource for commandless or group redirects.
   redirectPrefixEnd?: number
+  // File paths named by redirects (`> file`, `2> log`, `< input`): the files
+  // the command reads or writes. The permission check resolves these as
+  // directories, so a redirect out of the project folder is refused.
+  redirectTargets?: { text: string; raw: string }[]
 }
 
 // Opaque describes a parsing limitation, not a permission decision.
@@ -205,6 +209,9 @@ type BashState = {
   redirectTarget: boolean
   dupRedirect: boolean
   hereString: boolean
+  // File paths named by redirects in the current statement, recorded while
+  // their words flush. Attached to the statement's command when it is built.
+  redirectTargets: { text: string; raw: string }[]
   hasRedirect: boolean
   hasFileRedirect: boolean
   compoundEnd: boolean
@@ -298,8 +305,14 @@ function finishBashWord(state: BashState) {
     state.rawWords.push(state.input.slice(state.wordStart, state.wordEnd))
   }
   if (state.redirectTarget) {
-    if (!state.dupRedirect || !/^(?:\d+-?|-)$/.test(state.input.slice(state.wordStart, state.wordEnd)))
-      state.hasFileRedirect = true
+    const raw = state.input.slice(state.wordStart, state.wordEnd)
+    if (!state.dupRedirect || !/^(?:\d+-?|-)$/.test(raw)) state.hasFileRedirect = true
+    // A redirect target names a file the command reads or writes. Record it
+    // so the permission check sees it: without this, `echo x > /elsewhere`
+    // would leave the project folder without any check. Here-strings name no
+    // file, and a bare fd (`2>&1`) names no file either.
+    if (!state.hereString && (!state.dupRedirect || !/^(?:\d+-?|-)$/.test(raw)))
+      state.redirectTargets.push({ text: state.word, raw })
     state.redirectPrefixEnd ??= state.wordEnd
   }
   state.redirectTarget = false
@@ -398,6 +411,7 @@ function finishBashCommand(state: BashState, boundary = false, newline = false) 
       ...(state.redirectWordCount !== undefined && state.redirectWordCount < state.words.length
         ? { redirectWordCount: state.redirectWordCount - name }
         : {}),
+      ...(state.redirectTargets.length > 0 ? { redirectTargets: state.redirectTargets } : {}),
     }
     state.commands.push(command)
     const builtin = bashBuiltinIndex(state)
@@ -458,6 +472,7 @@ function finishBashCommand(state: BashState, boundary = false, newline = false) 
         words: [prefixToken],
         rawWords: [prefixToken],
         redirectPrefixEnd: prefixEnd,
+        ...(state.redirectTargets.length > 0 ? { redirectTargets: state.redirectTargets } : {}),
       }
       state.commands.push(command)
       owner = command
@@ -484,6 +499,7 @@ function finishBashCommand(state: BashState, boundary = false, newline = false) 
   state.hasFileRedirect = false
   state.redirectWordCount = undefined
   state.redirectPrefixEnd = undefined
+  state.redirectTargets = []
   state.ampersandRedirectWords = undefined
   state.compoundEnd = false
   state.dangling = false
@@ -526,6 +542,7 @@ function scanBash(
     redirectTarget: false,
     dupRedirect: false,
     hereString: false,
+    redirectTargets: [],
     hasRedirect: false,
     hasFileRedirect: false,
     compoundEnd: false,

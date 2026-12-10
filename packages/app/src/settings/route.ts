@@ -12,6 +12,7 @@ export type SettingsRootTab =
   | "roles"
   | "secrets"
   | "extensions"
+  | "god-mode"
   | "servers"
   | "experimental"
   | "about"
@@ -30,6 +31,7 @@ export type SettingsServerTab =
   | "roles"
   | "secrets"
   | "extensions"
+  | "god-mode"
 
 export type SettingsProjectTab = "general" | "workspaces" | "extensions"
 
@@ -67,6 +69,7 @@ const rootTabs: Record<SettingsRootTab, true> = {
   secrets: true,
   extensions: true,
   servers: true,
+  "god-mode": true,
   experimental: true,
   about: true,
 }

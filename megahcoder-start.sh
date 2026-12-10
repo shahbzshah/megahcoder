@@ -15,6 +15,13 @@ if [ ! -d /root/.config/opencode/superpowers/.git ]; then
   rm -rf /root/.config/opencode/superpowers
   git clone --depth 1 --branch v7.0.2 https://github.com/obra/superpowers.git /root/.config/opencode/superpowers || echo "Superpowers clone failed, plugin will be missing"
 fi
+# God mode switches live in the global config and must survive the boot
+# rewrite below: remember them first, merge them back after. Without this a
+# toggle Megah flipped OFF would silently reset to ON on every restart.
+GOD_SETTINGS=""
+if [ -f /root/.config/opencode/opencode.json ]; then
+  GOD_SETTINGS="$(bun -e 'const fs=require("fs");try{const c=JSON.parse(fs.readFileSync("/root/.config/opencode/opencode.json","utf8"));const g=c?.experimental?.god;if(g&&typeof g==="object")process.stdout.write(JSON.stringify(g));}catch(e){}' 2>/dev/null || true)"
+fi
 # MegahAI is the default brain (his own router, OpenAI-compatible).
 cat > /root/.config/opencode/opencode.json <<EOF
 {
@@ -50,6 +57,9 @@ cat > /root/.config/opencode/opencode.json <<EOF
   }
 }
 EOF
+if [ -n "$GOD_SETTINGS" ]; then
+  GOD_SETTINGS="$GOD_SETTINGS" bun -e 'const fs=require("fs");const p="/root/.config/opencode/opencode.json";const c=JSON.parse(fs.readFileSync(p,"utf8"));c.experimental={...(c.experimental||{}),god:JSON.parse(process.env.GOD_SETTINGS)};fs.writeFileSync(p,JSON.stringify(c,null,2)+"\n");' || echo "god settings restore failed, defaults apply"
+fi
 # Skills are baked into the fork (Render free has no persistent disk, so
 # anything installed only at runtime vanishes on sleep/restart). Copy the
 # MegahCoder skill set from the repo image into the global skills dir.

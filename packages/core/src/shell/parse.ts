@@ -8,6 +8,10 @@ import { ShellScan } from "./scan.js"
 import { ShellSelect } from "./select.js"
 import { Wildcard } from "../util/wildcard.js"
 
+// Redirect targets that name kernel devices instead of files. Writing to
+// these cannot touch the project or anything outside it.
+const REDIRECT_DEVICE_TARGETS = new Set(["/dev/null", "/dev/stdout", "/dev/stderr", "/dev/stdin"])
+
 type Part = { type: string; text: string; raw: string; unquotedTilde?: boolean }
 const CWD = new Set(["cd", "chdir", "popd", "pushd", "push-location", "set-location"])
 const POWERSHELL_LITERAL_FLAG_RE =
@@ -165,6 +169,26 @@ export function scan(
     for (const item of scanned.commands) {
       // Declarations are skipped as standalone permission resources, while nested substitutions remain.
       if (item.declaration) continue
+      // A redirect names a file the command reads or writes. Resolve its
+      // target as a directory too, or `echo x > /elsewhere` would leave the
+      // project folder without any check. Device targets are not files:
+      // discarding output to /dev/null (and the other standard fds) cannot
+      // touch the project or anything outside it, and it is routine in build
+      // commands, so those stay unchecked.
+      if (item.redirectTargets !== undefined) {
+        for (const target of item.redirectTargets) {
+          const resolved = directoryArgument(
+            target.text,
+            powershell,
+            cwd,
+            shell,
+            target.raw.startsWith("~"),
+            home,
+            rules,
+          )
+          if (resolved !== undefined && !REDIRECT_DEVICE_TARGETS.has(resolved)) output.directories.push(resolved)
+        }
+      }
       if (item.redirectPrefixEnd !== undefined) {
         const head = item.resource.slice(0, item.redirectPrefixEnd)
         const next = item.resource[item.redirectPrefixEnd]

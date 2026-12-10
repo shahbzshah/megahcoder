@@ -3296,7 +3296,16 @@ export type ExperimentalConfigUpdateInput = {
   readonly shell?: string | null | undefined
   readonly agents?: { readonly [x: string]: { readonly model?: string | null | undefined } } | undefined
   readonly experimental?:
-    | { readonly mcp_apps?: boolean | null | undefined; readonly env_secrets?: boolean | null | undefined }
+    | {
+        readonly mcp_apps?: boolean | null | undefined
+        readonly env_secrets?: boolean | null | undefined
+        readonly god?:
+          | {
+              readonly autoAllowShell?: boolean | null | undefined
+              readonly autoAllowEdit?: boolean | null | undefined
+            }
+          | undefined
+      }
     | undefined
 }
 export type ExperimentalConfigUpdateOutput = void
