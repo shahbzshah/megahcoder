@@ -167,17 +167,58 @@ const registerCd = Effect.gen(function* () {
 })
 
 describe("CdTool", () => {
-  it.live("stays unregistered when the machines flag is off", () =>
+  it.live("registers with the machines flag off and switches local cwd", () =>
     Effect.gen(function* () {
       const tmp = yield* tmpdirScoped()
+      const sub = path.join(tmp.path, "sub")
+      yield* Effect.promise(() => fs.mkdir(sub))
+      const dir = AbsolutePath.make(tmp.path)
+      const sessionID = SessionSchema.ID.make("ses_cd_flag_off_local")
       const layer = buildLayer({
-        directory: AbsolutePath.make(tmp.path),
+        directory: dir,
         driver: makeSandboxDriver([]),
         machinesFlag: false,
       })
 
       yield* Effect.gen(function* () {
-        expect(yield* registerCd).toBeUndefined()
+        yield* seedSession(dir, sessionID)
+        const cd = yield* registerCd
+        if (!cd) throw new Error("expected cd tool")
+        const res = yield* execute(cd, { path: "sub" }, makeContext(sessionID))
+        expect(res.output).toEqual({ cwd: sub, environment: Environment.localID })
+        expect(yield* (yield* Session.Service).cwd(sessionID)).toEqual({
+          absolute: AbsolutePath.make(sub),
+          environment: { id: Environment.localID },
+        })
+      }).pipe(Effect.provide(layer))
+    }),
+  )
+
+  it.live("accepts a local: path and rejects a machine path with the machines flag off", () =>
+    Effect.gen(function* () {
+      const tmp = yield* tmpdirScoped()
+      const sub = path.join(tmp.path, "sub")
+      yield* Effect.promise(() => fs.mkdir(sub))
+      const dir = AbsolutePath.make(tmp.path)
+      const sessionID = SessionSchema.ID.make("ses_cd_flag_off_machine")
+      const layer = buildLayer({
+        directory: dir,
+        driver: makeSandboxDriver([]),
+        machinesFlag: false,
+      })
+
+      yield* Effect.gen(function* () {
+        yield* seedSession(dir, sessionID)
+        const cd = yield* registerCd
+        if (!cd) throw new Error("expected cd tool")
+        const localRes = yield* execute(cd, { path: `local:${sub}` }, makeContext(sessionID))
+        expect(localRes.output).toEqual({ cwd: sub, environment: Environment.localID })
+
+        const sessions = yield* Session.Service
+        yield* sessions.setCwd({ sessionID, cwd: undefined })
+        const machineErr = yield* execute(cd, { path: "gpu:/work/app" }, makeContext(sessionID)).pipe(Effect.flip)
+        expect(machineErr.message).toContain("machines feature")
+        expect(yield* sessions.cwd(sessionID)).toBeUndefined()
       }).pipe(Effect.provide(layer))
     }),
   )

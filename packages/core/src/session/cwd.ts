@@ -40,10 +40,16 @@ export const make = Effect.gen(function* () {
 
   const resolve = Effect.fn("SessionCwd.current")(function* (sessionID: SessionSchema.ID) {
     if (!database || !flags || !environment) return undefined
-    if (!(yield* flags.enabled("machines"))) return undefined
     const cwd = yield* read(database.db, sessionID)
     if (!cwd) return undefined
+    // A cwd on this Location's own environment needs no feature flag: it is
+    // just a directory on this machine, and the move that stored it was
+    // already permission-gated when it was set. Without this, a local `cd`
+    // is stored but silently ignored on the next step, so the session keeps
+    // working in its old directory while the agent believes it moved.
     if (cwd.environment.id === environment.id) return { absolute: cwd.absolute, environment }
+    // A cwd on another machine still needs the machines flag.
+    if (!(yield* flags.enabled("machines"))) return undefined
     // Only the server's own Location may honor a cwd stored for another environment; a sandbox
     // Location stays inside its own environment rather than borrowing a local or paired-machine path.
     if (environment.id !== Environment.localID || !environments) return undefined

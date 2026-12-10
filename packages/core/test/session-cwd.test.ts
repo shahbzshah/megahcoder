@@ -1,4 +1,5 @@
 import { describe, expect } from "bun:test"
+import fs from "node:fs/promises"
 import { eq } from "drizzle-orm"
 import { Effect, Fiber, Layer } from "effect"
 import type { ChildProcess } from "effect/process"
@@ -469,6 +470,32 @@ off.live("ignores a session cwd with the machines flag off, leaving bare paths l
       expect(yield* machine.files.read("/work/app/local-only.txt").pipe(Effect.map((file) => text(file.bytes)))).toBe(
         "remote\n",
       )
+    }).pipe(Effect.provide(graph(tools)))
+  }),
+)
+
+off.live("honors a session cwd on this machine with the machines flag off", () =>
+  withTempDir((tmp) => {
+    const tools = fixture(tmp.path)
+    return Effect.gen(function* () {
+      const localCwd = {
+        absolute: AbsolutePath.make(`${tmp.path}/app`),
+        environment: { id: Environment.localID },
+      }
+      const session = yield* withSessionRow(tmp.path, localCwd)
+      yield* Effect.promise(() => fs.mkdir(`${tmp.path}/app`))
+      yield* Effect.promise(() => fs.writeFile(`${tmp.path}/app/inside.txt`, "inside\n"))
+      const registry = yield* Tool.Service
+      const cwd = yield* currentCwd(session)
+      expect(cwd).toMatchObject({ absolute: `${tmp.path}/app`, environment: { id: Environment.localID } })
+      const run = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
+        effect.pipe(Effect.provideService(Environment.CurrentWorkingDirectory, cwd))
+      // A bare read resolves inside the session cwd, not the Location root.
+      expect(yield* run(executeTool(registry, call("read", { path: "inside.txt" })))).toMatchObject({
+        status: "completed",
+        output: { type: "text", content: "inside\n" },
+      })
+      expect(external(tools.assertions)).toEqual([])
     }).pipe(Effect.provide(graph(tools)))
   }),
 )

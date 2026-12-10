@@ -3,6 +3,17 @@
 These instructions apply to every session on this server. The default project
 is The-Tool at /workspace/the-tool.
 
+## Project folder is the boundary — never leave it
+
+Work ONLY inside the current project folder and its subfolders. Never read,
+write, edit, or run a command in any other folder, including sibling
+projects. The session's project folder is the hard boundary: the server
+refuses anything outside it. If a task needs a file outside the project,
+stop and say so — name the folder you need — instead of going there, and do
+NOT do the work in the current folder instead. A build that belongs in a
+new project folder waits for a session in that folder; it is never built
+inside the old one.
+
 ## Build mode — always route first
 
 When the Build agent is selected, before any coding or planning:

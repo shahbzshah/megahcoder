@@ -54,6 +54,7 @@ describe("god plugin instructions", () => {
       expect(instructions.selected).toContain("plain JavaScript")
       expect(instructions.selected).toContain("mock endpoints")
       expect(instructions.selected).toContain("Only stop for a genuine blocker")
+      expect(instructions.selected).toContain("Work ONLY inside the current project folder")
       expect(instructions.unselected).toContain("God mode is OFF")
     }),
   )

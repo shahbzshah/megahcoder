@@ -25,7 +25,11 @@ const Output = Schema.Struct({
 export const Plugin = {
   id: "opencode.tool.cd",
   effect: Effect.fn("CdTool.Plugin")(function* (ctx: Context) {
-    if (!(yield* Flag.enabled("machines"))) return
+    // The machines flag only gates paths on another machine. Plain local
+    // paths work without it: without this, an agent on a server without the
+    // flag has no way to move its session into a newly created project
+    // folder, so it keeps building in the session's starting directory.
+    const machines = yield* Flag.enabled("machines")
     const access = yield* FileAccess.Service
     const environment = yield* Environment.Service
     const sessions = yield* Session.Service
@@ -36,6 +40,7 @@ export const Plugin = {
           name: "cd",
           description: [
             "Change this session's working directory. Plain paths resolve in the current working directory's environment; use `local:/path` (or `null` to reset to the session default) to return to the server host, `gpu:/work/app` for a paired computer, or `wrk_…:/workspace` for a sandbox.",
+            "Plain local paths work without the machines feature; a path naming another machine needs it.",
             "Takes effect from the next step (other tool calls in the same step keep the current working directory). Loads the new directory's AGENTS.md automatically; project .opencode/ plugins stay with the session's Location.",
           ].join(" "),
           input: Input,
@@ -55,7 +60,19 @@ export const Plugin = {
               if (trimmed === "")
                 return yield* new ToolFailure({ message: "Working directory path must not be empty." })
 
-              const target = yield* access.resolve({ path: trimmed, kind: "directory" })
+              // A path naming another machine (gpu:/…, wrk_…:/…) needs the
+              // machines feature; without it the prefix would resolve as a
+              // nonsense relative path. `local:` just names this machine, so
+              // it is stripped and the rest resolves normally. A one-letter
+              // prefix is a Windows drive letter, not a machine name.
+              const machine = /^([A-Za-z0-9][A-Za-z0-9_-]+):(?=\/|~)/.exec(trimmed)?.[1]
+              if (!machines && machine !== undefined && machine !== "local")
+                return yield* new ToolFailure({
+                  message: `Working directory on another machine needs the machines feature: ${trimmed}`,
+                })
+              const path = !machines && machine === "local" ? trimmed.slice("local:".length) : trimmed
+
+              const target = yield* access.resolve({ path, kind: "directory" })
               // Authorize leaving the current boundary before probing the target filesystem so denied calls
               // cannot probe external paths or cold-wake a lazy sandbox. Only host-local project worktrees are exempt.
               if (target.externalDirectory) {

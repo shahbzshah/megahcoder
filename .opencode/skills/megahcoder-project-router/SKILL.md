@@ -9,6 +9,13 @@ Build mode always runs detect → load skills → build. Never start coding,
 planning, or brainstorming before this router has run. Never guess the project
 type from the user's words alone — check the files.
 
+Work ONLY inside the current project folder and its subfolders. Never read,
+write, edit, or run a command in any other folder, including sibling
+projects. If a task needs a file outside the project, stop and say so — name
+the folder you need — instead of going there, and do NOT do the work in the
+current folder instead. A build that belongs in a new project folder waits
+for a session in that folder; it is never built inside the old one.
+
 ## 0. Classify the task first — read-only tasks load NO skills
 
 Before detecting anything, decide what kind of task this is:
