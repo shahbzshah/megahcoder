@@ -123,6 +123,7 @@ function computeThemeSwatch(theme: DesktopTheme, mode: ResolvedMode): ThemeSwatc
 
   const primary =
     theme.id === "oc-2" || theme.id === "megahcoder" ? rawPrimary : ensureSwatchContrast(rawPrimary, stage)
+
   const accent =
     theme.id === "oc-2" || theme.id === "megahcoder" ? rawAccent : ensureSwatchContrast(rawAccent, stage)
 
