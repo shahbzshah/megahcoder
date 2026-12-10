@@ -4,6 +4,17 @@ set -e
 # clone The-Tool fresh (ephemeral disk, no files survive a restart),
 # then serve the forked MegahCoder web UI from source on Render's $PORT.
 mkdir -p /root/.config/opencode
+# Superpowers plugin (v7.0.2) as a local directory, NOT a git spec: the
+# git-spec form ("superpowers@git+https://...#v7.0.2") resolved through
+# Bun to the unrelated npm registry stub `superpowers@0.0.2` instead of
+# the obra repo, and the plugin failed to load ("must export a default
+# definition with an id and an effect or setup function"). A directory
+# entry loads the repo's own index.js directly (see superpowers
+# docs/README.opencode.md, directory form).
+if [ ! -d /root/.config/opencode/superpowers/.git ]; then
+  rm -rf /root/.config/opencode/superpowers
+  git clone --depth 1 --branch v7.0.2 https://github.com/obra/superpowers.git /root/.config/opencode/superpowers || echo "Superpowers clone failed, plugin will be missing"
+fi
 # MegahAI is the default brain (his own router, OpenAI-compatible).
 cat > /root/.config/opencode/opencode.json <<EOF
 {
@@ -22,6 +33,7 @@ cat > /root/.config/opencode/opencode.json <<EOF
     }
   },
   "model": "megahai/auto",
+  "plugins": ["/root/.config/opencode/superpowers"],
   "permission": {
     "edit": "ask",
     "bash": "ask",
@@ -29,6 +41,21 @@ cat > /root/.config/opencode/opencode.json <<EOF
   }
 }
 EOF
+# Skills are baked into the fork (Render free has no persistent disk, so
+# anything installed only at runtime vanishes on sleep/restart). Copy the
+# MegahCoder skill set from the repo image into the global skills dir.
+# .dockerignore no longer excludes .opencode, so these files are in /app.
+mkdir -p /root/.config/opencode/skills /root/.config/opencode/command
+for skill in find-skills impeccable task-observer mem megahcoder-project-router; do
+  cp -r "/app/.opencode/skills/$skill" /root/.config/opencode/skills/ 2>/dev/null || echo "skill $skill missing from image, skipped"
+done
+cp /app/.opencode/command/impeccable.md /root/.config/opencode/command/ 2>/dev/null || echo "impeccable command missing from image, skipped"
+# Build router + Task Observer wiring. There is no `instructions` field on
+# the config agent schema (packages/schema/src/config/agent.ts), so the
+# Build instruction cannot go in opencode.json — it lives in the global
+# AGENTS.md, which the server loads for every session
+# (packages/core/src/instruction-discovery.ts).
+cp /app/.opencode/megahcoder-global-AGENTS.md /root/.config/opencode/AGENTS.md 2>/dev/null || echo "global AGENTS.md missing from image, skipped"
 if [ -n "$NVIDIA_API_KEY" ]; then
   echo "NVIDIA key present, MegahAI stays the default model."
 fi

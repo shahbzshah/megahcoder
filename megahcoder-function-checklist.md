@@ -168,3 +168,25 @@ Known deviations from the Stitch spec (report honestly, do not hide):
 - The right inspector stays closed by default; Stitch shows it open on the desktop active-session screen. It opens from the session header / review toggle.
 - The rail has no separate "Projects" list apart from the session groups: with Date grouping, each row carries its project avatar instead. Project grouping is one click away in the rail View menu.
 - Search palette is 680px (Dialog `large` preset), Stitch says 576px — no preset exists and the lint rule forbids sizing the container directly.
+
+## 13. Skills + Build router (2026-12-10, verified in sandbox — live model behaviour still PENDING)
+
+Five skills baked into the fork at `.opencode/skills/` (git-tracked, in the image via
+`.dockerignore` no longer excluding `.opencode`); the start script copies them to
+`/root/.config/opencode/skills/` at boot so they survive Render restarts.
+
+| # | Skill | Source | Installed as | Status |
+|---|-------|--------|--------------|--------|
+| 13.1 | find-skills | vercel-labs/skills | `.opencode/skills/find-skills/SKILL.md` (1 file, verbatim) | LIVE-API — appears in `GET /api/skill` |
+| 13.2 | impeccable | pbakaus/impeccable v4.13.1 | `.opencode/skills/impeccable/` (63 files incl. `scripts/impeccable` launcher, exec bit kept) + `.opencode/command/impeccable.md` (routes to the skill, agent: build) | LIVE-API — appears in `GET /api/skill` |
+| 13.3 | task-observer | rebelytics/one-skill-to-rule-them-all v3.14.0 | `.opencode/skills/task-observer/` (25 files: SKILL.md + references/ + scripts/, verbatim) | LIVE-API — appears in `GET /api/skill` |
+| 13.4 | mem (Claude Memory, adapted) | wjb127/claude-mem | `.opencode/skills/mem/SKILL.md` (adapted: OpenCode paths, memory/ COMMITTED not gitignored, Stop hook dropped — OpenCode has no Stop hook, hook scripts not copied, no secrets in chapters) | LIVE-API — appears in `GET /api/skill` |
+| 13.5 | megahcoder-project-router (new) | written for this fork | `.opencode/skills/megahcoder-project-router/SKILL.md` — detectors: AndroidManifest/build.gradle/Kotlin = Android APK; pubspec.yaml = Flutter; package.json+next = Next.js; package.json+react = React; package.json = web; index.html = static web; go.mod = Go; Cargo.toml = Rust; pyproject/requirements = Python; *.sln/csproj = .NET; composer.json = PHP/Laravel; Gemfile = Ruby; mix.exs = Elixir. Skill sets: web = Impeccable+Superpowers+Find Skills+mem+Task Observer; Android/Flutter = Superpowers+Find Skills+mem+Task Observer, Impeccable screens-only; backend/API = Superpowers+Find Skills+mem, no Impeccable. | LIVE-API — appears in `GET /api/skill` |
+| 13.6 | superpowers v7.0.2 | obra/superpowers | NOT a skills-dir copy: plugin via `megahcoder-start.sh` — boot-clones `--branch v7.0.2` to `/root/.config/opencode/superpowers` and `opencode.json` points `"plugins"` at that directory. Git-spec form FAILED live (resolved through Bun to the unrelated npm stub `superpowers@0.0.2`, plugin state `failed`, "must export a default definition...") — directory form verified ACTIVE. | LIVE-API — `GET /api/plugin` shows `superpowers` active; all 15 skills (brainstorming, writing-plans, executing-plans, test-driven-development, systematic-debugging, verification-before-completion, ...) in `GET /api/skill` |
+| 13.7 | Build wiring | — | No `instructions` field exists on the config agent schema (`packages/schema/src/config/agent.ts`), so `agent.build.instructions` in opencode.json would be silently dropped — verified in code. The router instruction + Task Observer activation live in the global AGENTS.md instead: canonical file `.opencode/megahcoder-global-AGENTS.md`, copied by the start script to `/root/.config/opencode/AGENTS.md` (loaded every session per `packages/core/src/instruction-discovery.ts`). | FILE-VERIFIED — AGENTS.md at boot contains the router + task-observer lines; live model behaviour (Build actually invoking the router) still PENDING |
+| 13.8 | MegahAI provider + project root (re-verified on the skills boot) | — | opencode.json at boot: provider `megahai` (baseURL megahai.onrender.com/v1), model `megahai/auto`; server cwd `/workspace/the-tool`. | LIVE-API — `GET /api/model` lists `('megahai', 'auto')`; `GET /api/fs/list` (no path) returns `directory: /workspace/the-tool` with the marker file |
+
+Live checks still PENDING (parent, after Render deploy): Build-mode test on two project
+types (web app + Android APK) showing different skills loaded; a read-only prompt listing
+files in /workspace/the-tool; one small real edit on a copy; "Tell me about your superpowers"
+in a session.
