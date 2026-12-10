@@ -5,3 +5,6 @@ bun.lock
 .gitignore
 package-lock.json
 references/
+# Task Observer ships its references/ as part of the skill (SKILL.md loads
+# them by path); un-ignore only that one directory.
+!skills/task-observer/references/
