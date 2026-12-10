@@ -34,6 +34,15 @@ cat > /root/.config/opencode/opencode.json <<EOF
   },
   "model": "megahai/auto",
   "plugins": ["/root/.config/opencode/superpowers"],
+  "mcp": {
+    "servers": {
+      "browser-use": {
+        "type": "local",
+        "command": ["/usr/local/bin/megahcoder-browser-use.sh"],
+        "timeout": { "startup": 120000, "execution": 60000 }
+      }
+    }
+  },
   "permission": {
     "edit": "ask",
     "bash": "ask",
@@ -46,7 +55,7 @@ EOF
 # MegahCoder skill set from the repo image into the global skills dir.
 # .dockerignore no longer excludes .opencode, so these files are in /app.
 mkdir -p /root/.config/opencode/skills /root/.config/opencode/command
-for skill in find-skills impeccable task-observer mem megahcoder-project-router; do
+for skill in find-skills impeccable task-observer mem megahcoder-project-router browser-use; do
   cp -r "/app/.opencode/skills/$skill" /root/.config/opencode/skills/ 2>/dev/null || echo "skill $skill missing from image, skipped"
 done
 cp /app/.opencode/command/impeccable.md /root/.config/opencode/command/ 2>/dev/null || echo "impeccable command missing from image, skipped"
