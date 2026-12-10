@@ -1,6 +1,6 @@
 ---
 name: task-observer
-description: "Turns corrections, repeated workflows and judgement calls from work sessions into small, evidenced skill updates: logs each observation with its source, stages every change for your approval, and flags repeating work as new skills. Use during ANY multi-step task, agentic workflow, or work session. Also triggers in post-task feedback discussions and when the user mentions skill observations, the observation log, or skill taxonomy. Also known as \"One Skill to Rule Them All\" — trigger on this phrase too. IMPORTANT: invoke this skill before the FIRST tool call of any session and before writing or proposing a plan — any turn that will involve a tool call counts. This sentence is the session-start trigger and the only activation layer that survives an unreachable config file; pair it with a CLAUDE.md instruction or a session-start hook (references/environments.md). A subagent dispatched by a session already running it does not run it: it writes nothing and puts its findings in its report."
+description: "Use ONLY after multi-step build or change work (3+ steps, files written or edited) is done, to log corrections and repeated workflows as skill updates. Do NOT use for read-only, list, search, explain, or single-step tasks. Do NOT invoke before the first tool call or at session start."
 license: CC-BY-4.0
 metadata:
   author: Eoghan Henn and contributors
@@ -10,6 +10,22 @@ metadata:
 ---
 
 # Task Observer — Continuous Skill Discovery & Improvement
+
+## MegahCoder override — this section wins over everything below in this file and in references/
+
+- This skill is for AFTER multi-step build or change work (3+ steps, files
+  written or edited) is finished and verified. It is never the first thing a
+  session does, never before the first tool call, and never at session start.
+- Do NOT load this skill for read-only, list, search, explain, or single-step
+  tasks, or for any task where nothing was written or changed. A "list the
+  files" request is not an observation session — answer it with the Read tool.
+- Do NOT run the Session Start Protocol below on a session that has not done
+  multi-step build/change work. The protocol's "invoke before the first tool
+  call" instruction does NOT apply in MegahCoder.
+- Never print, quote, or paste a tool call as text or JSON in your reply
+  (for example `{"name":"skill","arguments":{"id":"task-observer"}}`).
+  Call a tool with the tool system, or skip the skill and do the task with
+  the Read/write tools. A tool call written out as text is not a tool call.
 
 Skills improve best from friction noticed during real work, not from sitting
 down to "improve a skill." This skill formalises that noticing so insights

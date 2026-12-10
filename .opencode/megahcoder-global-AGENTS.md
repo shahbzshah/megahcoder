@@ -13,13 +13,23 @@ When the Build agent is selected, before any coding or planning:
    brainstorm if the request is unclear, plan, build step by step, test, and
    verify before saying done.
 
-## Task Observer — every task-oriented session
+## Task Observer — only after multi-step build/change work
 
-Invoke the `task-observer` skill at the start of any task-oriented session,
-before the first tool call. It turns corrections, repeated workflows, and
-judgement calls into small, evidenced skill updates. A subagent dispatched by
-a session already running it does not run it: it writes nothing and puts its
-findings in its report.
+Invoke the `task-observer` skill ONLY after multi-step build/change work
+(3+ steps, files written or edited) is finished and verified, and only if
+there were corrections or repeated workflows worth logging. Never invoke it
+at the start of a session, never before the first tool call, and never for a
+read-only, list, search, explain, or single-step task. A "list the files"
+request is answered with the Read tool, not with task-observer. A subagent
+dispatched by a session already running it does not run it: it writes
+nothing and puts its findings in its report.
+
+## Tool calls are never printed as text
+
+Call a tool with the tool system. Never write a tool call out as JSON or
+code in your reply (for example `{"name":"skill","arguments":{...}}`) — that
+is not a tool call, it is just text, and the task will not happen. If a tool
+call fails, skip that skill and do the task with the Read/write tools.
 
 ## Memory
 
